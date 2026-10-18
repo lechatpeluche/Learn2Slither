@@ -9,5 +9,6 @@ build/
 dist/
 *.egg-info/
 dev/
+reports/
 AGENTS.md
 models/*.tmp

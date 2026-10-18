@@ -6,8 +6,6 @@ from enum import IntEnum
 from learn2slither.types import BoardSnapshot, CellKind, Direction, StepResult
 
 
-STATE_VERSION = "four-rays-v2"
-KEY_VERSION = "obstacle-cap3-visible-apple-v1"
 STATE_DIRECTIONS = tuple(Direction)
 StateKey = tuple[int, ...]
 
@@ -42,10 +40,6 @@ class State:
     @classmethod
     def terminal(cls):
         return cls(((),) * 4)
-
-    @property
-    def version(self):
-        return STATE_VERSION
 
     def ray(self, direction: Direction):
         return self.rays[int(Direction(direction))]

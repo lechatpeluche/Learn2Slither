@@ -106,16 +106,6 @@ class Environment:
             termination_reason=self._termination_reason,
         )
 
-    def get_rng_state(self) -> object:
-        """Return the private random stream state for future checkpoints."""
-
-        return self._rng.getstate()
-
-    def set_rng_state(self, state: object) -> None:
-        """Restore the private random stream state."""
-
-        self._rng.setstate(state)
-
     def reset(self, seed: int | None = None) -> BoardSnapshot:
         """Start a new deterministic episode."""
 

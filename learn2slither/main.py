@@ -7,11 +7,21 @@ import random
 import sys
 from pathlib import Path
 
-from learn2slither.agent import TabularQAgent, load_checkpoint, save_checkpoint
+from learn2slither.agent import (
+    DEFAULT_MODEL_PATH, TabularQAgent, load_checkpoint, save_checkpoint,
+)
 from learn2slither.display import Display, UserQuit
 from learn2slither.environment import Environment
 from learn2slither.interpreter import Interpreter
 from learn2slither.types import AppleKind, Direction
+
+
+class HelpOnErrorParser(argparse.ArgumentParser):
+    """Show the full CLI reference when arguments are missing or invalid."""
+
+    def error(self, message):
+        self.print_help(file=sys.stderr)
+        self.exit(2, f"{self.prog}: error: {message}\n")
 
 
 def positive_int(value: str) -> int:
@@ -22,19 +32,50 @@ def positive_int(value: str) -> int:
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(
-        prog="./snake", description="Train or play a tabular Q-learning snake."
+    parser = HelpOnErrorParser(
+        prog="./snake", description="Train or play a tabular Q-learning snake.",
+        add_help=False,
     )
-    parser.add_argument("-sessions", type=positive_int, default=1)
-    parser.add_argument("-save", type=Path)
-    parser.add_argument("-load", type=Path)
-    parser.add_argument("-dontlearn", action="store_true")
-    parser.add_argument("-visual", choices=("on", "off"), default="on")
-    parser.add_argument("-terminal", choices=("on", "off"), default="on")
-    parser.add_argument("-step-by-step", action="store_true")
-    parser.add_argument("-speed", choices=("slow", "normal", "fast"), default="normal")
-    parser.add_argument("-board-size", type=int, choices=range(8, 16), default=10)
-    parser.add_argument("-seed", type=int)
+    parser.add_argument("-h", "--help", action="help")
+    parser.add_argument(
+        "-session", "-sessions", dest="sessions", type=positive_int, required=True,
+        default=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "-save", type=Path,
+    )
+    parser.add_argument(
+        "-load", type=Path,
+        help="default: models/start.json",
+    )
+    parser.add_argument(
+        "-dontlearn", action="store_true",
+        help="default: False",
+    )
+    parser.add_argument(
+        "-visual", choices=("on", "off"), default="on",
+        help="default: %(default)s",
+    )
+    parser.add_argument(
+        "-terminal", choices=("on", "off"), default="off",
+        help="default: %(default)s",
+    )
+    parser.add_argument(
+        "-step-by-step", action="store_true",
+        help="default: False",
+    )
+    parser.add_argument(
+        "-speed", choices=("slow", "normal", "fast"), default="normal",
+        help="default: %(default)s",
+    )
+    parser.add_argument(
+        "-board-size", type=int, choices=range(8, 16), default=10,
+        help="default: %(default)s",
+    )
+    parser.add_argument(
+        "-seed", type=int,
+        help="default: random",
+    )
     args = parser.parse_args(argv)
     if args.dontlearn and args.load is None:
         parser.error("-dontlearn requires -load PATH")
@@ -42,6 +83,8 @@ def parse_args(argv=None):
         parser.error("-dontlearn cannot be combined with -save")
     if args.step_by_step and args.visual == "off":
         parser.error("-step-by-step requires -visual on")
+    if args.load is None:
+        args.load = DEFAULT_MODEL_PATH
     return args
 
 
@@ -113,11 +156,8 @@ def run_episode(
 
 
 def run(args) -> int:
-    agent = (
-        load_checkpoint(args.load) if args.load
-        else TabularQAgent(seed=args.seed if args.seed is not None else 0)
-    )
-    evaluation_rng = random.Random(args.seed if args.seed is not None else 0)
+    agent = load_checkpoint(args.load, seed=args.seed)
+    evaluation_rng = random.Random(args.seed)
     display = Display(
         visual=args.visual == "on", terminal=args.terminal == "on",
         speed=args.speed, step_by_step=args.step_by_step,
@@ -141,8 +181,8 @@ def run(args) -> int:
                 f"reason={row['termination_reason']}"
             )
         if args.save is not None:
-            save_checkpoint(agent, args.save)
-            print(f"Saved learning state: {args.save}")
+            saved_path = save_checkpoint(agent, args.save)
+            print(f"Saved learning state: {saved_path}")
     finally:
         display.close()
     mode = "Evaluation" if args.dontlearn else "Training"

@@ -143,9 +143,6 @@ class StepResult:
         return self.after.length - self.before.length
 
 
-REWARD_VERSION = "event-v1"
-
-
 @dataclass(frozen=True, slots=True)
 class RewardConfig:
     """Reward coefficients persisted in every future checkpoint."""
@@ -154,12 +151,6 @@ class RewardConfig:
     green: float = 1.0
     red: float = -1.0
     death: float = -1.0
-
-    @property
-    def version(self) -> str:
-        """Return the stable reward schema identifier."""
-
-        return REWARD_VERSION
 
     def calculate(
         self,
