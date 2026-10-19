@@ -4,10 +4,10 @@ set -euo pipefail
 # Edit these settings before launching. Empty SAVE disables model saving;
 # empty SEED starts fresh random streams.
 # Example: SAVE="models/trained.json" enables model saving.
-LOAD="models/1m-8x8.json"
-SAVE="models/1500k-8x8.json"
-SESSIONS=400000
-BOARD_SIZE=8
+LOAD="models/10k.json"
+SAVE="models/100k.json"
+SESSIONS=90000
+BOARD_SIZE=10
 SEED=""
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"

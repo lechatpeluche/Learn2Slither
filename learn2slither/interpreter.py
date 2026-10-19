@@ -7,7 +7,8 @@ from learn2slither.types import BoardSnapshot, CellKind, Direction, StepResult
 
 
 STATE_DIRECTIONS = tuple(Direction)
-StateKey = tuple[int, ...]
+DISTANCE_CAP = 4
+StateKey = tuple[str, str, str, str]
 
 
 class VisibleCell(IntEnum):
@@ -16,6 +17,14 @@ class VisibleCell(IntEnum):
     GREEN = 2
     RED = 3
     WALL = 4
+
+
+_KEY_SYMBOLS = {
+    VisibleCell.WALL: "W",
+    VisibleCell.GREEN: "G",
+    VisibleCell.RED: "R",
+    VisibleCell.BODY: "S",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,21 +55,19 @@ class State:
 
 
 def state_key(state: State) -> StateKey:
-    """Keep nearby obstacles and the first visible apple on each ray."""
+    """Keep the first object on each full ray, with one-based distance capped at 4."""
 
     if not isinstance(state, State):
         raise TypeError("state_key accepts only State")
     if not state.rays[0]:
         raise ValueError("terminal State has no action key")
-    distances, green, red = [], [], []
+    tokens = []
     for ray in state.rays:
-        obstacle = next(index for index, cell in enumerate(ray)
-                        if cell in (VisibleCell.BODY, VisibleCell.WALL))
-        first = next(cell for cell in ray if cell is not VisibleCell.EMPTY)
-        distances.append(min(obstacle, 3))
-        green.append(int(first is VisibleCell.GREEN))
-        red.append(int(first is VisibleCell.RED))
-    return tuple(distances + green + red)
+        distance, first = next((distance, cell)
+                               for distance, cell in enumerate(ray, start=1)
+                               if cell is not VisibleCell.EMPTY)
+        tokens.append(f"{min(distance, DISTANCE_CAP)}{_KEY_SYMBOLS[first]}")
+    return tuple(tokens)
 
 
 class Interpreter:

@@ -10,7 +10,7 @@ import random
 import re
 import tempfile
 
-from learn2slither.interpreter import State, state_key
+from learn2slither.interpreter import State, StateKey, state_key
 from learn2slither.types import Direction, RewardConfig
 
 
@@ -77,7 +77,7 @@ class QTableConfig:
 
 @dataclass(frozen=True, slots=True)
 class QUpdate:
-    key: tuple[int, ...]
+    key: StateKey
     action: Direction
     old_value: float
     target: float
@@ -100,7 +100,7 @@ class TabularQAgent:
         seed_source = random.Random(seed)
         self._policy_rng = random.Random(seed_source.getrandbits(63))
         self._training_rng = random.Random(seed_source.getrandbits(63))
-        self._q_table = {}
+        self._q_table: dict[StateKey, list[float]] = {}
         self.transition_count = 0
         self.update_count = 0
         self.completed_episodes = 0
@@ -189,20 +189,18 @@ class TabularQAgent:
         return agent
 
 
-def _parse_key(values):
-    if not isinstance(values, list) or len(values) != 12:
-        raise ValueError("Q-table key must contain twelve integers")
-    key = tuple(_integer(value, "key value", minimum=0) for value in values)
-    if any(value > 3 for value in key[:4]):
-        raise ValueError("obstacle distance must be between zero and three")
-    if any(value not in (0, 1) for value in key[4:]):
-        raise ValueError("apple flag must be zero or one")
-    if any(key[4 + index] + key[8 + index] > 1 for index in range(4)):
-        raise ValueError("both apple colors cannot be visible on one ray")
-    if any(key[index] == 0 and (key[4 + index] or key[8 + index])
-           for index in range(4)):
-        raise ValueError("an adjacent obstacle cannot have a visible apple")
-    return key
+def _parse_key(values) -> StateKey:
+    if not isinstance(values, list) or len(values) != 4:
+        raise ValueError("Q-table key must contain four string tokens [1-4][WGRS]")
+    if any(not isinstance(value, str) for value in values):
+        raise TypeError("Q-table key tokens must be strings matching [1-4][WGRS]")
+    if any(re.fullmatch(r"[1-4][WGRS]", value) is None for value in values):
+        raise ValueError("Q-table key tokens must match ASCII [1-4][WGRS]")
+    if sum(value.endswith("G") for value in values) > 2:
+        raise ValueError("Q-table key cannot contain more than two green apples")
+    if sum(value.endswith("R") for value in values) > 1:
+        raise ValueError("Q-table key cannot contain more than one red apple")
+    return tuple(values)
 
 
 def _parse_values(values):
@@ -230,9 +228,9 @@ def _canonical_bytes(value):
 
 
 def _model_bytes(state):
-    """Indent model objects while keeping numeric arrays on one line."""
+    """Indent model objects while keeping key and Q-value arrays on one line."""
     text = json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False)
-    text = re.sub(r"\[\s+([-+0-9.eE,\s]+)\]",
+    text = re.sub(r'\[\s+((?:"[1-4][WGRS]"|[-+0-9.eE,\s])+)\]',
                   lambda match: "[" + " ".join(match[1].split()) + "]", text)
     return (text + "\n").encode("utf-8")
 
