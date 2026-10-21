@@ -4,9 +4,9 @@ set -euo pipefail
 # Edit these settings before launching. Empty SAVE disables model saving;
 # empty SEED starts fresh random streams.
 # Example: SAVE="models/trained.json" enables model saving.
-LOAD="models/10k.json"
-SAVE="models/100k.json"
-SESSIONS=90000
+LOAD="models/start.json"
+SAVE="models/1mil.json"
+SESSIONS=1000000
 BOARD_SIZE=10
 SEED=""
 

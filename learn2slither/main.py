@@ -99,7 +99,7 @@ def run_episode(
     session_index: int = 1,
     total_sessions: int = 1,
 ) -> dict:
-    """Run one episode; only dev callers supply an explicit safety budget."""
+    """Run one episode, detecting frozen-policy cycles without a step limit."""
     environment = Environment(
         board_size=board_size, seed=seed, reward_config=agent.reward_config
     )
@@ -110,6 +110,10 @@ def run_episode(
     actions = [0] * len(Direction)
     unknown = 0
     total_reward = 0.0
+    cycle_checkpoint = snapshot.snake
+    cycle_window = 1
+    cycle_steps = 0
+    cycle_detected = False
     if display is not None:
         display.begin(
             snapshot, session_index=session_index,
@@ -132,22 +136,36 @@ def run_episode(
             )
         if result.eaten is not None:
             apples[result.eaten] += 1
+            cycle_checkpoint = result.after.snake
+            cycle_window = 1
+            cycle_steps = 0
         total_reward += reward
         if display is not None:
             display.transition(result)
         snapshot = result.after
         state = next_state
+        if not training and not snapshot.terminated and result.eaten is None:
+            # Brent's detector: compare the full ordered body between apples.
+            cycle_steps += 1
+            if snapshot.snake == cycle_checkpoint:
+                cycle_detected = True
+                break
+            if cycle_steps == cycle_window:
+                cycle_checkpoint = snapshot.snake
+                cycle_window *= 2
+                cycle_steps = 0
     truncated = not snapshot.terminated
     if training and not truncated:
         agent.finish_episode()
-    if display is not None:
-        display.end(snapshot, truncated=truncated)
     reason = snapshot.termination_reason
+    stop_reason = reason.value if reason else "cycle" if cycle_detected else None
+    if display is not None:
+        display.end(snapshot, truncated=truncated, reason=stop_reason)
     return {
         "seed": seed, "board_size": board_size, "duration": snapshot.steps,
         "max_length": snapshot.max_length, "final_length": snapshot.length,
         "total_reward": total_reward,
-        "termination_reason": reason.value if reason else None,
+        "termination_reason": stop_reason,
         "truncated": truncated,
         "green_apples": apples[AppleKind.GREEN],
         "red_apples": apples[AppleKind.RED],

@@ -113,9 +113,11 @@ class Display:
         if self._visual and result.terminated:
             self._draw(result.after, result.action)
 
-    def end(self, snapshot: BoardSnapshot, *, truncated: bool = False) -> None:
-        reason = snapshot.termination_reason
-        result = reason.value if reason else "truncated" if truncated else "stopped"
+    def end(self, snapshot: BoardSnapshot, *, truncated: bool = False,
+            reason: str | None = None) -> None:
+        terminal_reason = snapshot.termination_reason
+        result = (terminal_reason.value if terminal_reason else
+                  reason or ("truncated" if truncated else "stopped"))
         if self._terminal:
             print(
                 f"Game over: {result}; steps={snapshot.steps}; "
