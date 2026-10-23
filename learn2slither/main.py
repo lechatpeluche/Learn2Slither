@@ -33,7 +33,8 @@ def positive_int(value: str) -> int:
 
 def parse_args(argv=None):
     parser = HelpOnErrorParser(
-        prog="./snake", description="Train or play a tabular Q-learning snake.",
+        prog="python -m learn2slither.main",
+        description="Train or play a tabular Q-learning snake.",
         add_help=False,
     )
     parser.add_argument("-h", "--help", action="help")

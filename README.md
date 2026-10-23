@@ -1,10 +1,10 @@
 # Learn2Slither
 
-**Four rays. One million lessons.**
+**A Snake agent that learns through reinforcement learning (RL).**
 
-A Snake agent that learns by playing, with only four lines of sight and a table
-of numbers to guide it. Watch an early checkpoint crash and restart while a
-million-game veteran grows to **50 cells** on the same-sized board.
+Using **tabular Q-learning**, it learns from rewards and penalties to collect
+apples and survive, with only four lines of sight to guide it. Watch an early
+checkpoint crash and restart while a million-game veteran grows to **50 cells**.
 
 ![Two Snake agents playing side by side: 100 training games on the left, one million on the right. The left agent completes 28 short games while the right grows to 50 cells.](docs/assets/comparison.gif)
 
@@ -13,7 +13,7 @@ Both use the original Pygame visualization at **normal speed (8 moves/s)**,
 with learning and exploration disabled.
 [Watch the MP4](docs/assets/comparison.mp4) ·
 [Inspect the final board](docs/assets/comparison-final.png) ·
-[Reproduce this demo](#reproduce-the-demo)
+[About the demo](#about-the-demo)
 
 ## Quick start
 
@@ -52,8 +52,6 @@ python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 10 -boa
 
 In step-by-step mode, press **Space**, **Right arrow** or **Enter** to advance,
 including on the opening and results screens. Close the window to stop.
-On macOS and Linux, `./snake` is also available as a shortcut for
-`python -m learn2slither.main`.
 
 Every game prints its **final length**, peak length, move count and ending
 reason. Frozen evaluation also stops a repeated snake configuration with
@@ -166,7 +164,7 @@ Additional experiment snapshots are available in [`models/`](models/).
 | [`display.py`](learn2slither/display.py) | Pygame window and terminal sight display |
 | [`types.py`](learn2slither/types.py) | Shared immutable game values |
 
-## Reproduce the demo
+## About the demo
 
 The animation records the **original Pygame windows** produced by
 [`display.py`](learn2slither/display.py). Both models run the unchanged project
@@ -189,14 +187,3 @@ This is a selected demonstration, not an average-performance benchmark. The
 checkpoints also have different training settings. Exact launch arguments,
 measured durations, game results and model checksums are recorded in
 [`comparison.json`](docs/assets/comparison.json).
-
-To regenerate the GIF, MP4 and final still, install **FFmpeg** separately, then
-run this command in the activated Python environment **on a graphical desktop**:
-
-```sh
-python scripts/render_demo.py
-```
-
-The script opens both real Pygame windows and captures their display surfaces.
-It uses the existing Pygame dependency and never trains or saves the models.
-FFmpeg is only needed to rebuild the documentation media.
