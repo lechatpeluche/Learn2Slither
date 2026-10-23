@@ -1,429 +1,194 @@
 # Learn2Slither
 
-Snake с табличным Q-learning. Python 3.11+, единственная runtime-зависимость —
-Pygame. Агент получает только четыре прямых луча от головы и выбирает одно из
-четырёх абсолютных действий: `UP`, `LEFT`, `DOWN`, `RIGHT`.
+**Four rays. One million lessons.**
 
-## Установка и запуск
+A Snake agent that learns by playing, with only four lines of sight and a table
+of numbers to guide it. Watch an early checkpoint crash and restart while a
+million-game veteran grows to **50 cells** on the same-sized board.
 
-```sh
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-./snake -load models/100sess.json -dontlearn -sessions 5
-```
+![Two Snake agents playing side by side: 100 training games on the left, one million on the right. The left agent completes 20 short games while the right grows to 50 cells.](docs/assets/comparison.gif)
 
-Обязательный параметр `-session N` (или `-sessions N`) задаёт число игр, `N > 0`.
-Без него программа показывает справку и завершается, не запуская игру.
-`./snake --help` перечисляет флаги и значения по умолчанию; описание приведено ниже.
-Без обёртки из каталога проекта: `.venv/bin/python -m learn2slither.main -session 1`.
+**20 games vs. 1 game.** Left: `100sess.json`. Right: `1mil.json`.
+Both play with learning and exploration disabled.
+[Watch the MP4](docs/assets/comparison.mp4) ·
+[Inspect the final board](docs/assets/comparison-final.png) ·
+[Reproduce this demo](#reproduce-the-demo)
 
-| Флаг | По умолчанию | Назначение |
-|---|---|---|
-| `-h`, `--help` | — | Показать справку и завершиться |
-| `-session N`, `-sessions N` | Обязателен | Число дополнительных игр, целое `N > 0` |
-| `-load PATH` | `models/start.json` | Загрузить стартовую конфигурацию или обученную модель |
-| `-save PATH` | Не сохранять | Записать модель после всех игр; без расширения добавляется `.json` |
-| `-dontlearn` | `False` | Играть без обучения; требует явного `-load`, несовместим с `-save` |
-| `-visual on\|off` | `on` | Включить или отключить окно Pygame |
-| `-terminal on\|off` | `off` | Печатать зрение и выбранные действия; итоги игр выводятся всегда |
-| `-step-by-step` | `False` | Ждать Space, Enter или стрелку вправо перед шагом; требует окно |
-| `-speed slow\|normal\|fast` | `normal` | Скорость окна: 2, 8 или 30 шагов в секунду |
-| `-board-size N` | `10` | Размер квадратного поля, от 8 до 15 |
-| `-seed N` | Случайный | Воспроизвести случайные последовательности, включая продолжение обучения |
+## Quick start
 
-Корневой Makefile также позволяет запустить программу:
+Use **Python 3.11+**. Pygame is the only Python runtime dependency.
 
 ```sh
-make
-make run ARGS="-session 1"
-make run ARGS="--help"
+git clone https://github.com/lechatpeluche/Learn2Slither.git
+cd Learn2Slither
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# Play the 50-cell game shown above.
+python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 1 -seed 4
 ```
 
-`make` без цели выводит справку. `make run` передаёт параметры программе;
-без обязательного `-session` она выводит справку и завершается с ошибкой.
-Makefile использует `.venv/bin/python`, если он доступен для запуска, иначе
-`python3`. Можно указать другой интерпретатор: `make run PYTHON=python3 ARGS="-session 1"`.
-Эти команды не требуют `dev/` и не устанавливают зависимости.
+Run commands from the repository root. The graphical mode needs a desktop;
+use `-visual off` to run without a window. On Windows, activate the environment
+with `.venv\Scripts\activate` instead.
 
-Окно показывает поле. Подробный вывод в терминал по умолчанию отключён;
-`-terminal on` включает зрение змейки и выбранное действие.
-`-speed slow|normal|fast` меняет скорость. `-step-by-step` ждёт Space, Enter или
-стрелку вправо перед каждым действием и на экранах начала/завершения игры.
-Закрытие окна останавливает программу. `-visual off` отключает окно;
-`-terminal off` отключает подробный вывод, оставляя итоги сессий.
+### Watch, inspect, evaluate
 
 ```sh
-./snake -sessions 1 -load models/100sess.json -dontlearn -step-by-step -speed slow
-./snake -sessions 1 -load models/100sess.json -dontlearn -board-size 15 -seed 42
-./snake -load models/100sess.json -dontlearn -visual off -terminal off -sessions 10
+# Watch the early checkpoint play the same sequence of opening boards.
+python -m learn2slither.main -load models/100sess.json -dontlearn -sessions 20 -seed 4
+
+# Inspect the trained agent's sight rays and advance one move at a time.
+python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 1 -seed 4 -terminal on -step-by-step
+
+# Evaluate 200 games without opening a window.
+python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 200 -visual off -seed 42
+
+# Use the same model on a larger board.
+python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 10 -board-size 15
 ```
 
-Размер поля: 8–15, по умолчанию 10. Один файл модели работает на всех этих
-размерах. Это совместимость представления состояний; качество на каждом размере
-нужно измерять отдельно. Размер остаётся постоянным во всех играх одного запуска.
-Subject требует для бонуса изменение размера аргументом и использование той же
-модели; checklist проверяет достижение длины 7 на размерах 8×8–15×15.
-Чередование размеров при обучении не предписано: размер для обучения выбираете вы.
-`-seed` задаёт начальное состояние генераторов случайных
-действий и полей, включая продолжение обучения. Без `-seed` при каждом запуске
-создаются новые случайные последовательности; с `-seed N` запуск воспроизводим.
-В режиме `-dontlearn` вероятность случайного действия равна нулю независимо от
-расписания обучения: Q-table, счётчики и оба RNG агента остаются неизменными. `-save` вместе с `-dontlearn` запрещён.
+In step-by-step mode, press **Space**, **Right arrow** or **Enter** to advance,
+including on the opening and results screens. Close the window to stop.
+On macOS and Linux, `./snake` is also available as a shortcut for
+`python -m learn2slither.main`.
 
-В `-dontlearn` цикл автоматически завершает текущую сессию с `reason=cycle`,
-после чего начинается следующая из запрошенных сессий. Алгоритм Брента сравнивает
-упорядоченные координаты всей змейки с одним контрольным положением; интервалы
-обновления контрольного положения растут как 1, 2, 4, 8… ходов. После съедения
-любого яблока и в начале каждой сессии проверка начинается заново. Между яблоками
-поле и frozen-политика детерминированы, поэтому совпадение подтверждает цикл.
-Агенту по-прежнему передаётся только `State`; сравнение выполняет `main`.
-Это внешнее прерывание (`truncated=true`), без штрафа за смерть. Сохраняются
-фактическая длина и набранная награда; при локальной оценке прерванная сессия
-не засчитывается успешной. Обучение использует обычные правила окончания игры.
+Every game prints its **final length**, peak length, move count and ending
+reason. Frozen evaluation also stops a repeated snake configuration with
+`reason=cycle`; this is an interrupted game, not a death. There is no fixed move
+limit. A seed reproduces a run with the same model and options.
 
-## Три роли и ключ таблицы
+## Command-line options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `-session N`, `-sessions N` | Run `N` additional games; positive integer | **Required** |
+| `-load FILE` | Load a checkpoint or a starting configuration | `models/start.json` |
+| `-save FILE` | Save the model after all training games finish | No save |
+| `-dontlearn` | Freeze the policy: no exploration, updates or counter changes | Off |
+| `-visual on\|off` | Show the Pygame window | `on` |
+| `-terminal on\|off` | Print sight rays and the selected action before each move | `off` |
+| `-step-by-step` | Wait for a key before each graphical move | Off |
+| `-speed slow\|normal\|fast` | Graphical playback at 2 / 8 / 30 moves per second | `normal` |
+| `-board-size N` | Square board width and height, from 8 to 15 | `10` |
+| `-seed INT` | Seed the random streams for reproducible runs | Random |
+| `-h`, `--help` | Show help and exit | — |
+
+`-dontlearn` requires an explicit `-load` and cannot be combined with `-save`.
+`-step-by-step` requires `-visual on`. A save path without a suffix receives
+`.json`. The loaded file is only overwritten if you explicitly use it as the
+save path; the starting configuration `models/start.json` is protected.
+
+## How the Q-table works
+
+The snake starts with **3 cells**, **2 green apples** and **1 red apple**.
+Green apples grow it by one cell; red apples shrink it by one. Eaten apples
+respawn. A wall collision, body collision or zero length ends the game.
+
+The agent sees four straight rays from its head: **up, left, down, right**.
+Each ray becomes a token describing its first object and distance. `W` means
+wall, `G` green apple, `R` red apple and `S` snake body. Distances are capped at
+4, so `4W` means a wall four or more cells away.
 
 ```text
-learn2slither/
-  environment.py   правила поля, случайные яблоки, reward
-  interpreter.py   четыре луча → State → ключ
-  agent.py         Q-table, выбор действия, обучение, сохранение модели
-  main.py          аргументы и общий цикл обучения/игры
-  display.py       окно, терминал, ручные шаги
-  types.py         Direction, immutable snapshots, RewardConfig
-snake              запуск из любого рабочего каталога
-Makefile           справка, запуск и необязательные локальные проверки
-models/            стартовый конфиг и обученные модели
-train.sh           редактируемый запуск обучения без зависимости от dev/
+State:    ("4W", "2G", "1S", "4W")
+Actions:     UP    LEFT    DOWN   RIGHT
+Q-values:   0.1    0.8    -1.0     0.2     -> choose LEFT
 ```
 
-Это три роли из раздела Technical structure subject: Environment → Interpreter
-→ Agent → Environment. `main` связывает их, `display` отображает данные для
-человека. Агенту не передаются координаты, размер поля, длина змейки или объекты
-вне лучей. Направления не маскируются; опасные ходы тоже доступны для обучения.
-
-Одна обычная Q-table использует ключ из четырёх строк в порядке `UP, LEFT,
-DOWN, RIGHT`:
+*Illustrative values.* Each state indexes four estimated future rewards.
+During training, **epsilon-greedy exploration** sometimes tries a random move;
+otherwise the agent picks the largest value. After a move, it updates that
+one entry:
 
 ```text
-("4W", "2G", "1S", "4W")
-```
-
-В каждом полном луче ищется первый непустой объект: `W` — стена, `G` — зелёное
-яблоко, `R` — красное, `S` — тело. Расстояние считается от 1: соседняя клетка —
-`1`, две пустые клетки перед объектом — `3`. Оно ограничено сверху числом 4:
-`4G` означает зелёное яблоко на расстоянии четырёх или более клеток. Сначала
-сканируется весь луч, затем ограничивается расстояние, поэтому тип далёкого
-объекта сохраняется. Все объекты после первого игнорируются. Ограничение 4
-фиксировано; настройки для него нет. Полные лучи `State` и отображение сохраняются;
-терминальное состояние ключа не имеет.
-
-Каждому ключу соответствует четыре Q-value в том же порядке, по одному на действие. Таблица
-изначально пустая; неизвестный ключ читается как четыре нуля и создаётся только
-при обучении. При равенстве выбирается первое действие в порядке `UP, LEFT,
-DOWN, RIGHT`. Во время обучения epsilon-greedy иногда выбирает случайное
-действие; при просмотре выбирается максимум Q-value.
-
-Один ход вызывает одно обновление:
-
-```text
-target = reward                         # последний ход сессии
-target = reward + gamma * max(Q(next))   # остальные ходы
+target = reward + gamma * max(Q(next_state))
 Q(state, action) += alpha * (target - Q(state, action))
 ```
 
-Награда складывается из настроек `reward` загруженного JSON. Встроенные значения
-`RewardConfig`: `step = -0.01`; к нему прибавляется `+1` за зелёное
-яблоко, `-1` за красное и `-1` за смерть. Итого: пустой ход `-0.01`, зелёное
-`+0.99`, красное `-1.01`, столкновение `-1.01`, красное с обнулением длины
-`-2.01`. Заполнение поля не штрафуется как смерть.
+For a terminal move, `target` is just `reward`. `alpha` controls how quickly the
+value changes; `gamma` weights future rewards. Exploration decreases as training
+games accumulate. In frozen playback, the agent always chooses a maximum;
+ties follow the order `UP`, `LEFT`, `DOWN`, `RIGHT`. Unseen states start with four
+zeros.
 
-Встроенные параметры `QTableConfig`: `alpha=0.1`, `gamma=0.99`, `epsilon_start=1.0`,
-`epsilon_end=0.05`, `epsilon_decay_sessions=150000`. Вероятность случайного
-действия линейно уменьшается по числу завершённых обучающих сессий. Внутри
-сессии epsilon постоянен; после её завершения счётчик `completed_episodes`
-увеличивается и задаёт epsilon для следующей сессии. Первая сессия начинается
-с `1.0`; после 150000 завершённых сессий, с сессии 150001, используется `0.05`.
-Продолжение берёт `completed_episodes` из модели и не сбрасывает расписание;
-число переходов на epsilon не влияет. Эти значения не переопределяют загруженный
-JSON: текущий `models/start.json` задаёт `epsilon_end=0.01`,
-`epsilon_decay_sessions=500000` и `reward.step=-0.02`.
-JSON модели содержит блоки в порядке `config`, `reward`, `counters`, `entries`:
-параметры обучения, награды, счётчики переходов и завершённых сессий, Q-table.
-При загрузке сохраняются выученные значения и счётчики; epsilon вычисляется
-по `completed_episodes`. Случайные последовательности начинаются заново:
-с заданного `-seed` или случайно, если он не указан.
-Состояния RNG, версии формата и метаданные не сохраняются; при загрузке данные
-проверяются.
+The policy receives no coordinates, snake length or full-board map. Different
+board situations can share the same key, so even a trained snake can crash or
+get stuck in a loop.
 
-Модель сохраняется в человекочитаемом JSON с отступами. Каждый массив `key` и
-`values` остаётся на одной строке:
-
-```json
-{
-  "key": ["4W", "2G", "1S", "4W"],
-  "values": [0.1, 0.8, -1.0, 0.2]
-}
-```
-
-Ключ содержит ровно четыре ASCII-токена `[1-4][WGRS]`, не больше двух `G` и одного
-`R`. Старые модели с ключами из 12 чисел несовместимы и отклоняются при загрузке;
-миграции нет. Если в `-save` указано имя без
-расширения, добавляется `.json`: `-save models/my_model` создаёт
-`models/my_model.json`. Явно указанное расширение сохраняется. Для загрузки
-указывайте фактическое имя файла: `-load models/my_model.json`.
-
-## Обучение
-
-При запуске без `-load` настройки читаются из `models/start.json` относительно
-каталога проекта. Файл содержит только `config` и `reward`: таблица пустая,
-счётчики равны нулю, первая обучающая сессия использует `epsilon_start`.
-`start.json` не изменяется при обучении; сохранение модели поверх него запрещено. Без `-save` обучение идёт только в памяти и модель не
-записывается:
+## Train your own snake
 
 ```sh
-./snake -session 10 -visual off
-./snake -session 10 -save models/my_model -visual off
+# Start with an empty table and save a new checkpoint.
+python -m learn2slither.main -sessions 10000 -visual off -seed 42 -save models/my-model.json
+
+# Continue from that checkpoint for another 10000 games.
+python -m learn2slither.main -sessions 10000 -load models/my-model.json -save models/my-model.json -visual off -seed 43
+
+# Watch what it learned.
+python -m learn2slither.main -sessions 10 -load models/my-model.json -dontlearn
 ```
 
-Первый запуск не сохраняет модель; второй создаёт `models/my_model.json`.
-Для отдельных экспериментов скопируйте `start.json`, отредактируйте копию и
-передайте её в `-load`:
+Without `-save`, learning stays in memory. Saving happens after all requested
+games finish, so interrupting a run does not save partial progress.
+
+New runs use the settings in [`models/start.json`](models/start.json):
+`alpha=0.1`, `gamma=0.99`, and exploration decreasing from `1.0` to `0.02` over
+400,000 completed games. Each action earns `-0.07`, plus `+1` for a green apple,
+`-1` for a red apple and `-2` for a fatal collision or zero length.
+
+A checkpoint stores its own settings, rewards, Q-table and training counters
+in readable JSON. Loading it resumes that learning progress. Random-generator
+state is not saved; `-seed` initializes new random streams.
+
+### Included checkpoints
+
+| Checkpoint | Training games | Use |
+| --- | ---: | --- |
+| [`start.json`](models/start.json) | 0 | Configuration for an empty table |
+| [`1sess.json`](models/1sess.json) / [`10sess.json`](models/10sess.json) | 1 / 10 | First learning steps |
+| [`100sess.json`](models/100sess.json) | 100 | Early checkpoint shown on the left |
+| [`500k-1.json`](models/500k-1.json) / [`500k-2.json`](models/500k-2.json) | 500,000 | Alternative trained policies |
+| [`1mil.json`](models/1mil.json) | 1,000,000 | Recommended starting point; shown on the right |
+
+Additional experiment snapshots are available in [`models/`](models/).
+
+## Project layout
+
+| File | Responsibility |
+| --- | --- |
+| [`environment.py`](learn2slither/environment.py) | Board, movement, apples, rewards and game endings |
+| [`interpreter.py`](learn2slither/interpreter.py) | Four sight rays and the compact state key |
+| [`agent.py`](learn2slither/agent.py) | Action selection, Q-learning and JSON checkpoints |
+| [`main.py`](learn2slither/main.py) | CLI, session loop and frozen cycle detection |
+| [`display.py`](learn2slither/display.py) | Pygame window and terminal sight display |
+| [`types.py`](learn2slither/types.py) | Shared immutable game values |
+
+## Reproduce the demo
+
+The animation replays **complete games from the actual game loop**, rendered in
+a shared comparison layout. Both checkpoints use CLI seed `4` on a `10 × 10`
+board and start their first game from the same board. The right-hand game ends
+with **50 cells after 381 moves**. The left-hand model plays **20 games and 124
+moves**, reaching a best length of **4**.
+
+The two timelines end together: the right plays at **12 moves/s**, the left at
+about **6.09 moves/s**, with **0.6-second pauses** between its games. All moves
+are shown. The GIF includes a short opening hold and a three-second final hold;
+the MP4 contains the same sequence with player controls.
+
+This is a selected demonstration, not an average-performance benchmark. The
+checkpoints also have different training settings. Game results, episode seeds,
+playback timing and model checksums are recorded in
+[`comparison.json`](docs/assets/comparison.json).
+
+To regenerate the GIF, MP4 and final still, install **FFmpeg** separately, then
+run this command in the activated Python environment:
 
 ```sh
-cp models/start.json models/experiment-start.json
-# Отредактируйте models/experiment-start.json перед запуском.
-./snake -session 100 -load models/experiment-start.json -save models/experiment.json -visual off
+python scripts/render_demo.py
 ```
 
-В `config` параметр `alpha` задаёт скорость обновления Q-value, `gamma` — вес
-будущей награды. `epsilon_start`, `epsilon_end`, `epsilon_decay_sessions` задают
-начальную и конечную вероятность случайного действия и число завершённых
-обучающих сессий для её линейного уменьшения.
-В `reward` параметры `step`, `green`, `red`, `death` задают награду за ход,
-зелёное яблоко, красное яблоко и смерть. Файл с четырьмя блоками продолжает
-обучение с сохранёнными Q-value и счётчиками, включая `completed_episodes`
-для расчёта epsilon; файл с двумя блоками начинает обучение с нуля. Модели
-сохраняются в том же порядке блоков, настройки идут до таблицы.
-
-Пример последовательного обучения модели до 1, 10 и 100 сессий через CLI:
-
-```sh
-./snake -sessions 1 -seed 20261019 -save models/1sess.json -visual off -terminal off
-./snake -load models/1sess.json -sessions 9 -seed 20261019 -save models/10sess.json -visual off -terminal off
-./snake -load models/10sess.json -sessions 90 -seed 20261019 -save models/100sess.json -visual off -terminal off
-```
-
-`-sessions` задаёт число дополнительных сессий. Сохранение публичной командой
-происходит после всех запрошенных сессий; для запуска обучения также можно
-использовать скрипт ниже.
-
-Новые `1sess.json`, `10sess.json`, `100sess.json` обучены накопительно с новым
-ключом на 10×10 из неизменного `start.json`: 1 сессия, затем ещё 9 и ещё 90.
-Для этих файлов использованы первые 100 seeds существующего training partition
-и seed агента `20261019` при каждой загрузке. Локальные raw JSONL, хеши и
-скрипт воспроизведения сохранены в `dev/reports/key-change-20261019/`
-(`training-summary.json`, `training.jsonl`, `rebuild_models.py`). Пример CLI выше
-генерирует поля из `-seed` и не воспроизводит именно эти файлы.
-Модели показывают сохранение и продолжение обучения; качество нового ключа,
-включая длину ≥35, пока не проверено.
-Длительное обучение и финальную оценку выполняет пользователь. Результаты старых
-моделей ниже относятся только к прежнему представлению состояния.
-
-## Длительное обучение
-
-Для редактируемого запуска используйте скрипт:
-
-```sh
-./train.sh
-```
-
-Параметры собраны в начале `train.sh`: `LOAD` — файл настроек или модель,
-`SAVE` — куда сохранять, `SESSIONS` — число дополнительных игр, `BOARD_SIZE` —
-размер поля для всех игр запуска, `SEED` — seed.
-Текущие настройки скрипта начинают с `LOAD="models/start.json"`, обучают 1000000 сессий
-на 10×10 и сохраняют `SAVE="models/1mil.json"`. Для отдельного эксперимента укажите
-другой файл `SAVE`. Параметры можно изменить
-перед запуском. `SAVE=""` оставляет модель только в памяти.
-`SEED=""` оставляет случайный запуск. Для продолжения укажите сохранённую
-модель в `LOAD`. Чтобы продолжить обучение на другом поле, измените `BOARD_SIZE`.
-
-Скрипт написан на Bash и требует `jq` для чтения и вывода JSON.
-Он работает из любого каталога, использует `.venv/bin/python` или `python3`
-только для запуска `learn2slither.main` с обычными флагами игры; папка `dev/` не нужна.
-В текущей команде скрипта указано `-visual off`. Дополнительные аргументы
-передаются в `main` без изменений и могут переопределить параметры скрипта.
-Например, запуск с окном:
-
-```sh
-./train.sh -visual on
-```
-
-Обычный вывод `main` показывается сразу: после каждой игры — `Game over`, после
-сохранения — `Saved learning state`, в конце — `Training complete`.
-После успешного завершения скрипт добавляет JSON с отступами:
-
-```json
-{
-  "elapsed_seconds": 0.004443707875907421,
-  "elapsed_time": "0 h 00 min 00 s",
-  "iterations": 10,
-  "steps": 40,
-  "total_iterations": 10,
-  "total_steps": 40,
-  "input": "models/start.json",
-  "output": "test.json",
-  "seed": null,
-  "board_size": 8
-}
-```
-
-`elapsed_seconds` — время запуска в секундах, `elapsed_time` — в часах, минутах
-и секундах. `iterations` и `steps` — число завершённых игр и шагов за этот запуск;
-`total_iterations` и `total_steps` включают счётчики загруженной модели.
-Без сохранения `output` равен `null`; без явного seed `seed` равен `null`.
-Скрипт измеряет время и считает игры и шаги по выводу `main`, используя начальные
-счётчики из входной модели. Отдельных флагов или файлов отчёта нет.
-
-Та же команда без скрипта для 100000 дополнительных сессий на поле 10×10:
-
-```sh
-.venv/bin/python -m learn2slither.main -load models/100sess.json \
-  -sessions 100000 -board-size 10 -save models/final.json -visual off
-```
-
-Настройки берутся из `-load` (по умолчанию `models/start.json`). Для новой
-конфигурации создайте отдельный файл с `config` и `reward` и укажите его
-через `LOAD`. `models/start.json` не перезаписывается; без `-save` модель
-не сохраняется. Все флаги описаны в разделе «Установка и запуск» выше.
-
-## Исторический baseline прежнего ключа — 18.10.2026
-
-Прежняя реализация не достигла цели стабильного воспроизведения длины ≥35.
-Это сохранённый baseline перед заменой ключа: табличный одношаговый Q-learning,
-12 чисел в ключе, расстояния до тела/стены с ограничением 3, флаги видимых яблок
-без расстояния до них, детерминированная greedy-политика в `-dontlearn`.
-Эти результаты не подтверждают качество нового ключа.
-
-После обучения до миллиона сессий выполнены дополнительные 100000 и 400000
-сессий на 8×8. Семь прежних обученных моделей (`1sess.json`, `10sess.json`,
-`100sess.json`, `100k.json`, `1m.json`, `1m-8x8.json`, `1500k-8x8.json`) сохранены
-локально в `dev/archive/models-before-key-change/`; SHA-256 записаны в
-`manifest.json`. Они убраны из рабочего `models/`, поскольку имеют несовместимые
-ключи. Это экспериментальные модели, а не подтверждённый final.
-
-У старых 1/10/100 моделей на одинаковых 200 validation-играх 10×10 конечная длина
-10 достигнута в `0/200` случаев; максимальная конечная длина — 6. У старой
-`100sess` было 153 ключа, 362 обновления, средняя конечная длина 3.09.
-
-Проверка без обучения на одинаковых 200 validation seeds для 10×10:
-
-| Модель | Доказанные циклы | Завершено с длиной ≥10 | Завершено с длиной ≥35 |
-|---|---:|---:|---:|
-| `100k.json` | 49/200 | 147/200 | 0/200 |
-| `1m.json` | 46/200 | 154/200 | 9/200 |
-| `1m-8x8.json` | 80/200 | 120/200 | 3/200 |
-| `1500k-8x8.json` | 107/200 | 92/200 | 0/200 |
-
-На одинаковых 100 validation seeds для 8×8:
-
-| Модель | Доказанные циклы | Завершено с длиной ≥10 | Завершено с длиной ≥35 |
-|---|---:|---:|---:|
-| `100k.json` | 36/100 | 61/100 | 0/100 |
-| `1m.json` | 18/100 | 82/100 | 0/100 |
-| `1m-8x8.json` | 38/100 | 62/100 | 0/100 |
-| `1500k-8x8.json` | 63/100 | 37/100 | 0/100 |
-
-Всего 1200 игр, epsilon 0. Использованы первые 200/100 seeds из локальных
-`validation-10x10-qtable-v2.json` / `validation-8x8-qtable-v2.json`; release seeds
-не использовались. Цикл определяется повторением полного упорядоченного тела
-и обоих наборов яблок после последнего поедания. При неизменной детерминированной
-политике и отсутствии новых обращений к RNG такой повтор доказывает бесконечную
-траекторию. Проверочный лимит — `100 * size²` ходов; циклы и незавершённые игры
-не засчитываются успешными. SHA-256 файлов, learning fingerprints и оба RNG
-агента проверяются до/после оценки; модели не изменяются.
-Raw JSONL и агрегаты этой проверки сохранены локально в
-`dev/reports/architecture-baseline-20261018/`; как и остальные материалы `dev/`,
-они не входят в поставку.
-
-У миллионной модели 35+ достигнуто в 9/200 завершений, поэтому речь именно
-об отсутствии стабильности, а не о полной недостижимости 35. Продолжение
-обучения ухудшило результат: у полуторамиллионной модели успешных завершений
-с длиной ≥10 только 92/200. Среди моделей от миллиона и выше неизвестных ключей
-в этих проверках не было. Число ключей выросло с 2700 до 2781; из исходных
-2700 строк изменились 2551, а лучшее действие — у 265. Обновление таблицы
-продолжалось, но это не обеспечило улучшения политики.
-
-Наблюдавшееся ограничение прежнего ключа: яблоко рядом и яблоко дальше на том же
-луче могли давать одинаковый ключ при разных немедленных наградах за одно действие.
-В подтверждённом цикле `1500k-8x8.json` на 10×10 змейка длиной 19 повторяет
-положение каждые 42 хода; выбранные Q около +23, хотя круг даёт −2.1 награды.
-Потеря информации в ключе и завышенные оценки — обоснованные гипотезы причин,
-но гарантия улучшения от нового ключа пока не проверена.
-
-Размер поля, награды, gamma и расписание epsilon менялись между этапами.
-Текущие заголовки JSON можно редактировать, поэтому они не доказывают историю
-обучения. В файлах дообучения `epsilon_decay_sessions=1300000`: если настройка
-действовала с миллиона сессий, epsilon вырос до 26.9% и затем снизился до 5%.
-Вклад отдельных изменений этим экспериментом не установлен.
-
-В subject/checklist нет отдельного запрета циклов и обязательного лимита ходов.
-Однако обязательная проверка требует длину ≥10 в конце сессии более чем в 50%
-случаев; бесконечная игра не подтверждает её выполнение. Длина ≥35 — верхняя
-бонусная ступень, без заданного в checklist процента успеха. Локальные release
-пороги ниже являются отдельными проектными целями.
-
-## Локальная разработка и проверка качества
-
-`dev/` содержит локальные тесты для проверки изменений, инструменты, seed
-manifests, отчёты, неизменённые subject и checklist, план и проверенный архив
-прежнего проекта. В поставку входят `snake`, `train.sh`, `Makefile`, `README.md`,
-`requirements.txt`, `.flake8`, `learn2slither/` и `models/`. Локальные материалы,
-включая тесты, исключены через `.gitignore`. Игра, обучение через `train.sh`,
-`make` и `make run` работают без `dev/`.
-Проверенный архив прежней реализации сохраняется локально.
-
-```sh
-.venv/bin/python -m pip install -r dev/requirements.txt
-make verify
-```
-
-`verify`, `lint`, `test`, `check-models` и `verify-release` предназначены только
-для локальной разработки. Без необходимых файлов `dev/` они завершаются
-с понятной ошибкой. `make smoke` проверяет справку CLI и импорты runtime без
-тестов и `dev/`.
-
-Проверка качества выполняется без обучения и без изменения файла модели:
-
-```sh
-.venv/bin/python dev/tools/evaluate.py --load models/final.json
-.venv/bin/python dev/tools/evaluate.py --load models/final.json \
-  --board-sizes 8 9 10 11 12 13 14 15 --sessions 100 \
-  --output dev/reports/cross-size-final
-```
-
-По умолчанию используется 200 validation-игр для 10×10 и 100 для остальных
-размеров. Raw JSONL и aggregate JSON сохраняются под `dev/reports/validation/`.
-Для сравнительных прогонов с другим числом сессий задавайте отдельный `--output`,
-чтобы сохранить предыдущие отчёты.
-Они содержат хеш модели/seed manifest и совпадающие learning fingerprints
-до/после. Учитывается длина в конце игры, а не лучший промежуточный результат.
-Только локальная оценка ограничена `100 * size²` ходов; незавершённая игра
-помечается `truncated` и не считается успехом. Публичная игра такого лимита не
-имеет. В исторической проверке старой `100sess` на 100 играх каждого размера 8–15
-длины 10 не было; одна игра 11×11 остановлена как `truncated`. К новым моделям
-этот результат не относится.
-
-Для подбора параметров используйте validation. Release seeds нельзя использовать
-для обучения или выбора модели. Когда финальная модель выбрана и заморожена:
-
-```sh
-make verify-release MODEL=models/final.json
-```
-
-Это отдельная однократная проверка для данного SHA-256 модели на новых отложенных
-seeds: ≥101/200 игр с конечной длиной ≥10; дополнительная проектная цель
-≥20/200 с длиной ≥35; ≥51/100 с длиной ≥7 на каждом размере 8–15.
-Числовые пороги для 35 и переносимости — проектные gates, а не дословное
-требование subject. Повторная release-проверка той же модели отклоняется;
-результаты сохраняются и при неуспехе. `verify` финальную модель не требует.
+The renderer uses the existing Pygame dependency and never trains or saves the
+models. FFmpeg is only needed to rebuild the documentation media.

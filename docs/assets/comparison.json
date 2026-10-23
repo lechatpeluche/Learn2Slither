@@ -1,0 +1,426 @@
+{
+  "cli_seed": 4,
+  "board_size": 10,
+  "frozen": true,
+  "fps": 20,
+  "width": 1000,
+  "height": 800,
+  "gameplay_seconds": 31.75,
+  "intro_seconds": 1.0,
+  "outro_seconds": 3.0,
+  "restart_hold_seconds": 0.6,
+  "frame_count": 716,
+  "weak": {
+    "model": "models/100sess.json",
+    "sha256": "b7fa04b138027203bd38ed39dac621100642804700cb85fb14564e8cdc92c916",
+    "moves_per_second": 6.093366093366093,
+    "episodes": [
+      {
+        "seed": 2797435749927855575,
+        "board_size": 10,
+        "duration": 2,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.04,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 2,
+        "action_counts": [
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 6652051833888511687,
+        "board_size": 10,
+        "duration": 11,
+        "max_length": 3,
+        "final_length": 2,
+        "total_reward": -2.02,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 1,
+        "unknown_keys": 8,
+        "action_counts": [
+          10,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 4416873592141386409,
+        "board_size": 10,
+        "duration": 1,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.02,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 1,
+        "action_counts": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 831028107462591322,
+        "board_size": 10,
+        "duration": 8,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.1600000000000001,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 4,
+        "action_counts": [
+          6,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 182781202674426417,
+        "board_size": 10,
+        "duration": 1,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.02,
+        "termination_reason": "self_collision",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 1,
+        "action_counts": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 5067337601641261878,
+        "board_size": 10,
+        "duration": 10,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.2,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 4,
+        "action_counts": [
+          6,
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 2669020177781168649,
+        "board_size": 10,
+        "duration": 1,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.02,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 1,
+        "action_counts": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 9131367282397311487,
+        "board_size": 10,
+        "duration": 12,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.24,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 6,
+        "action_counts": [
+          8,
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 542768296225780312,
+        "board_size": 10,
+        "duration": 11,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.22,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 5,
+        "action_counts": [
+          7,
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "seed": 4799282678972041452,
+        "board_size": 10,
+        "duration": 5,
+        "max_length": 4,
+        "final_length": 4,
+        "total_reward": -0.10000000000000009,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 1,
+        "red_apples": 0,
+        "unknown_keys": 3,
+        "action_counts": [
+          4,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 3322672846649678958,
+        "board_size": 10,
+        "duration": 4,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.08,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 2,
+        "action_counts": [
+          4,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 7191883332015402106,
+        "board_size": 10,
+        "duration": 4,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.08,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 2,
+        "action_counts": [
+          3,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 7626545137299209738,
+        "board_size": 10,
+        "duration": 10,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.2,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 8,
+        "action_counts": [
+          10,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 2413937028588557326,
+        "board_size": 10,
+        "duration": 9,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.18,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 3,
+        "action_counts": [
+          6,
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 8697264962359456331,
+        "board_size": 10,
+        "duration": 1,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.02,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 1,
+        "action_counts": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 236484287735466761,
+        "board_size": 10,
+        "duration": 2,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.04,
+        "termination_reason": "self_collision",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 0,
+        "action_counts": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "seed": 5909309686375783085,
+        "board_size": 10,
+        "duration": 12,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.24,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 7,
+        "action_counts": [
+          8,
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 2400420808171242672,
+        "board_size": 10,
+        "duration": 8,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.1600000000000001,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 2,
+        "action_counts": [
+          5,
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 2506430694183020101,
+        "board_size": 10,
+        "duration": 1,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.02,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 1,
+        "action_counts": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 1520180113059413799,
+        "board_size": 10,
+        "duration": 11,
+        "max_length": 3,
+        "final_length": 3,
+        "total_reward": -1.22,
+        "termination_reason": "wall",
+        "truncated": false,
+        "green_apples": 0,
+        "red_apples": 0,
+        "unknown_keys": 5,
+        "action_counts": [
+          8,
+          3,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "strong": {
+    "model": "models/1mil.json",
+    "sha256": "a9fe75a5ae3336086477b2086be6587c323fa784893cffad2b671fca3be817b7",
+    "moves_per_second": 12,
+    "episodes": [
+      {
+        "seed": 2797435749927855575,
+        "board_size": 10,
+        "duration": 381,
+        "max_length": 50,
+        "final_length": 50,
+        "total_reward": 18.329999999999906,
+        "termination_reason": "self_collision",
+        "truncated": false,
+        "green_apples": 48,
+        "red_apples": 1,
+        "unknown_keys": 0,
+        "action_counts": [
+          110,
+          79,
+          110,
+          82
+        ]
+      }
+    ]
+  }
+}
