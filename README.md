@@ -6,10 +6,11 @@ A Snake agent that learns by playing, with only four lines of sight and a table
 of numbers to guide it. Watch an early checkpoint crash and restart while a
 million-game veteran grows to **50 cells** on the same-sized board.
 
-![Two Snake agents playing side by side: 100 training games on the left, one million on the right. The left agent completes 20 short games while the right grows to 50 cells.](docs/assets/comparison.gif)
+![Two Snake agents playing side by side: 100 training games on the left, one million on the right. The left agent completes 28 short games while the right grows to 50 cells.](docs/assets/comparison.gif)
 
-**20 games vs. 1 game.** Left: `100sess.json`. Right: `1mil.json`.
-Both play with learning and exploration disabled.
+**28 games vs. 1 game.** Left: `100sess.json`. Right: `1mil.json`.
+Both use the original Pygame visualization at **normal speed (8 moves/s)**,
+with learning and exploration disabled.
 [Watch the MP4](docs/assets/comparison.mp4) ·
 [Inspect the final board](docs/assets/comparison-final.png) ·
 [Reproduce this demo](#reproduce-the-demo)
@@ -26,7 +27,7 @@ python3 -m venv .venv
 python -m pip install -r requirements.txt
 
 # Play the 50-cell game shown above.
-python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 1 -seed 4
+python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 1 -seed 4 -visual on -speed normal
 ```
 
 Run commands from the repository root. The graphical mode needs a desktop;
@@ -36,8 +37,8 @@ with `.venv\Scripts\activate` instead.
 ### Watch, inspect, evaluate
 
 ```sh
-# Watch the early checkpoint play the same sequence of opening boards.
-python -m learn2slither.main -load models/100sess.json -dontlearn -sessions 20 -seed 4
+# Watch the early checkpoint at the same speed as the trained model.
+python -m learn2slither.main -load models/100sess.json -dontlearn -sessions 28 -seed 4 -visual on -speed normal
 
 # Inspect the trained agent's sight rays and advance one move at a time.
 python -m learn2slither.main -load models/1mil.json -dontlearn -sessions 1 -seed 4 -terminal on -step-by-step
@@ -167,28 +168,35 @@ Additional experiment snapshots are available in [`models/`](models/).
 
 ## Reproduce the demo
 
-The animation replays **complete games from the actual game loop**, rendered in
-a shared comparison layout. Both checkpoints use CLI seed `4` on a `10 × 10`
-board and start their first game from the same board. The right-hand game ends
-with **50 cells after 381 moves**. The left-hand model plays **20 games and 124
-moves**, reaching a best length of **4**.
+The animation records the **original Pygame windows** produced by
+[`display.py`](learn2slither/display.py). Both models run the unchanged project
+CLI with **`-visual on -speed normal`**, or **8 moves per second**. Their captured
+windows are placed side by side at their original resolution. The snake, apples,
+board, counters, opening screens and results screens all come from the project.
 
-The two timelines end together: the right plays at **12 moves/s**, the left at
-about **6.09 moves/s**, with **0.6-second pauses** between its games. All moves
-are shown. The GIF includes a short opening hold and a three-second final hold;
-the MP4 contains the same sequence with player controls.
+Both checkpoints use CLI seed `4` on a `10 × 10` board and start their first game
+from the same board. The right-hand game ends with **50 cells after 381 moves**.
+The left-hand model plays **28 games and 155 moves**, reaching a best length of
+**4**. Its repeated opening and results screens bring the two recordings to
+roughly the same duration: **about 50 seconds**.
+
+Playback follows the captured timestamps without speeding up or slowing down
+either model. The shorter recording holds its last results screen until the
+other finishes, followed by a three-second final hold. The MP4 contains the same
+sequence with player controls.
 
 This is a selected demonstration, not an average-performance benchmark. The
-checkpoints also have different training settings. Game results, episode seeds,
-playback timing and model checksums are recorded in
+checkpoints also have different training settings. Exact launch arguments,
+measured durations, game results and model checksums are recorded in
 [`comparison.json`](docs/assets/comparison.json).
 
 To regenerate the GIF, MP4 and final still, install **FFmpeg** separately, then
-run this command in the activated Python environment:
+run this command in the activated Python environment **on a graphical desktop**:
 
 ```sh
 python scripts/render_demo.py
 ```
 
-The renderer uses the existing Pygame dependency and never trains or saves the
-models. FFmpeg is only needed to rebuild the documentation media.
+The script opens both real Pygame windows and captures their display surfaces.
+It uses the existing Pygame dependency and never trains or saves the models.
+FFmpeg is only needed to rebuild the documentation media.
